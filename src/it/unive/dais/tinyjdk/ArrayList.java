@@ -1,95 +1,86 @@
-/* 17-12-2025 */
-
 package it.unive.dais.tinyjdk;
 
-public class ArrayList<T> implements List<T>
-{
+import java.util.Objects;
+
+/** List backed by an array that doubles in size when it is full. */
+public class ArrayList<T> implements List<T> {
+
+    private static final int INITIAL_CAPACITY = 100;
+
     private T[] a;
     private int sz;
 
-    public ArrayList()
-    {
-        // a = (T[]) new Object[100];
-        // sz = 0;
-        clear(); // possiamo omettere this.clear() e togliamo la parte sopra perché ha la stessa implementazione della clear()
+    public ArrayList() {
+        clear();
     }
 
     @Override
-    public void add(T o) 
-    {
-        if(sz >= a.length)
-        {
-            T[] newa = (T[]) new Object[a.length * 2];
-            System.arraycopy(a, 0, newa, 0, a.length);
-            a = newa;  
+    public void add(T o) {
+        if (sz == a.length) {
+            T[] bigger = newArray(a.length * 2);
+            System.arraycopy(a, 0, bigger, 0, sz);
+            a = bigger;
         }
         a[sz++] = o;
     }
 
     @Override
-    public boolean contains(T t) 
-    {
-        for(int i = 0; i < size(); i++)
-            if (a[i].equals(t)) /* utilizziamo .equals() e non == per permettere di utilizzare il metodo di confronto specifico
-                                del tipo generico (se presente altrimenti il metodo standard equivale a ==) */
-                return true;
-        return false;
+    public boolean contains(T t) {
+        return indexOf(t) >= 0;
     }
 
     @Override
-    public int size() 
-    {
+    public int size() {
         return sz;
     }
 
     @Override
-    public void remove(T o)
-    {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'remove'");
+    public void remove(T o) {
+        int index = indexOf(o);
+        if (index < 0) {
+            return;
+        }
+        // Shift the following elements one place to the left
+        System.arraycopy(a, index + 1, a, index, sz - index - 1);
+        a[--sz] = null;
     }
 
     @Override
-    public void clear() 
-    {
-        a = (T[]) new Object[100];
+    public void clear() {
+        a = newArray(INITIAL_CAPACITY);
         sz = 0;
     }
 
-    /*
-
-        Possiamo eliminarlo perché lo abbiamo implementato di default sul file dell'interfaccia
-
     @Override
-    public boolean isEmpty() 
-    {
-        return size() == 0; // usiamo size() e non sz perché facendo così modifichiamo il minimo possibile
-    }
-    */
-
-
-    // come iteratore usa l'implementazione di default perchè è gia l'implementazione più ottimizzata
-    // da usare in questa struttura dati
-
-    @Override
-    public T get(int i) //throws IndexOutOfBoundsException // eccezione Checked
-    {
-        if(i >= 0 && i < sz)
-        {
-            return a[i];
-        }
-        //throw new IndexOutOfBoundsException(); // eccezione Unchecked
-        throw new RuntimeException(); // Padre di tutte le eccezioni(?)
+    public T get(int index) {
+        checkIndex(index);
+        return a[index];
     }
 
     @Override
-    public void set(int index, T element) 
-    {
-        if( index >= 0 && index < sz)
-        {
-            a[index] = element;
+    public void set(int index, T element) {
+        checkIndex(index);
+        a[index] = element;
+    }
+
+    private int indexOf(T t) {
+        for (int i = 0; i < sz; i++) {
+            if (Objects.equals(a[i], t)) {
+                return i;
+            }
         }
-        //throw new IndexOutOfBoundsException(); // eccezione Unchecked
-        throw new RuntimeException(); // Padre di tutte le eccezioni(?)
+        return -1;
+    }
+
+    private void checkIndex(int index) {
+        if (index < 0 || index >= sz) {
+            throw new IndexOutOfBoundsException("Index " + index + ", size " + sz);
+        }
+    }
+
+    // Java can't create a generic array directly, so an Object array is cast instead
+    @SuppressWarnings("unchecked")
+    private T[] newArray(int length) {
+        return (T[]) new Object[length];
     }
 }

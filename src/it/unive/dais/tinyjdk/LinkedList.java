@@ -1,36 +1,23 @@
 package it.unive.dais.tinyjdk;
 
+import java.util.NoSuchElementException;
+import java.util.Objects;
+
+/** Singly linked list. It keeps a reference to the last node, so adding at the end is fast. */
 public class LinkedList<T> implements List<T> {
 
-    protected class Node {
+    private static class Node<T> {
         T data;
-        Node next;
+        Node<T> next;
 
-        public Node(T o) {
-            this.data = o;
-            this.next = null; // non necessaria, in java sono gia inizializzati a null i reference type
+        Node(T data) {
+            this.data = data;
         }
     }
 
-    protected Node head;
-    protected int sz;
-
-    public LinkedList() {
-        clear();
-    }
-
-    private Node seek(int index) {
-        // se index non valido
-        if (index < 0 || index >= size()) {throw new RuntimeException();}
-
-        // trovo elemento la posizione indicata
-        Node it = head;
-        for (int i = 0; i < index; i++) {
-            it = it.next;
-        }
-
-        return it;
-    }
+    private Node<T> head;
+    private Node<T> tail;
+    private int sz;
 
     @Override
     public T get(int index) {
@@ -44,17 +31,22 @@ public class LinkedList<T> implements List<T> {
 
     @Override
     public void add(T o) {
-        seek(size()-1).next = new Node(o);
+        Node<T> node = new Node<>(o);
+        if (head == null) {
+            head = node;
+        } else {
+            tail.next = node;
+        }
+        tail = node;
         sz++;
     }
 
     @Override
-    public boolean contains(T t)
-    {
-        if(size() == 0)return false;
-        while(head != null) {
-            if(head.data.equals(t))return true;
-            head = head.next;
+    public boolean contains(T t) {
+        for (Node<T> n = head; n != null; n = n.next) {
+            if (Objects.equals(n.data, t)) {
+                return true;
+            }
         }
         return false;
     }
@@ -66,25 +58,37 @@ public class LinkedList<T> implements List<T> {
 
     @Override
     public void remove(T o) {
-
+        Node<T> previous = null;
+        for (Node<T> n = head; n != null; n = n.next) {
+            if (Objects.equals(n.data, o)) {
+                if (previous == null) {
+                    head = n.next;
+                } else {
+                    previous.next = n.next;
+                }
+                if (n == tail) {
+                    tail = previous;
+                }
+                sz--;
+                return;
+            }
+            previous = n;
+        }
     }
 
     @Override
-    public void clear()
-    {
+    public void clear() {
         head = null;
+        tail = null;
         sz = 0;
     }
 
-    @Override
-    public boolean isEmpty(){
-        return size() == 0;
-    }
-
+    /** Follows the links, so a full visit doesn't restart from the head for every element. */
     @Override
     public Iterator<T> iterator() {
         return new Iterator<>() {
-            Node current = head;
+            private Node<T> current = head;
+
             @Override
             public boolean hasNext() {
                 return current != null;
@@ -92,10 +96,24 @@ public class LinkedList<T> implements List<T> {
 
             @Override
             public T next() {
-                T d = current.data;
+                if (current == null) {
+                    throw new NoSuchElementException();
+                }
+                T data = current.data;
                 current = current.next;
-                return d;
+                return data;
             }
         };
+    }
+
+    private Node<T> seek(int index) {
+        if (index < 0 || index >= sz) {
+            throw new IndexOutOfBoundsException("Index " + index + ", size " + sz);
+        }
+        Node<T> n = head;
+        for (int i = 0; i < index; i++) {
+            n = n.next;
+        }
+        return n;
     }
 }

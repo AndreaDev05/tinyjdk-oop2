@@ -1,24 +1,30 @@
 package it.unive.dais.tinyjdk;
-public interface List<T> extends Collection<T>
-{
+
+import java.util.NoSuchElementException;
+
+/** An ordered collection with access by index. */
+public interface List<T> extends Collection<T> {
+
     T get(int index);
+
     void set(int index, T element);
 
-    default Iterator<T> iterator()
-    {
-        return new Iterator<T>()
-        {
+    /** Default iterator based on get. Lists with slow access by index should override it. */
+    @Override
+    default Iterator<T> iterator() {
+        return new Iterator<>() {
             private int pos = 0;
 
             @Override
-            public boolean hasNext()
-            {
+            public boolean hasNext() {
                 return pos < size();
             }
 
             @Override
-            public T next()
-            {
+            public T next() {
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
                 return get(pos++);
             }
         };

@@ -7,12 +7,8 @@ public class ArrayList<T> implements List<T> {
 
     private static final int INITIAL_CAPACITY = 100;
 
-    private T[] a;
-    private int sz;
-
-    public ArrayList() {
-        clear();
-    }
+    private T[] a = newArray(INITIAL_CAPACITY);
+    private int sz = 0;
 
     @Override
     public void add(T o) {
